@@ -3,7 +3,7 @@ WBS 5.2 | Role: [PM / Backend]
 Модель брони места на сеансе.
 
 Статусы и ограничения — по docs/requirements/seat-reservation-logic.md (WBS 5.1):
-* место на сеансе занято, пока бронь в статусе reserved (и expires_at в будущем) или paid;
+* место занято при действующей брони, после оплаты и после прохода по билету;
 * уникальность (session_id, seat_id) среди активных броней — страховка поверх
   SELECT ... FOR UPDATE из пакета 5.3;
 * индекс по expires_at — для фоновой очистки просроченных броней.
@@ -43,9 +43,10 @@ class BookingStatus(enum.StrEnum):
 ACTIVE_BOOKING_STATUSES: tuple[BookingStatus, ...] = (
     BookingStatus.RESERVED,
     BookingStatus.PAID,
+    BookingStatus.USED,
 )
 
-_ACTIVE_STATUSES_SQL = "status IN ('reserved', 'paid')"
+_ACTIVE_STATUSES_SQL = "status IN ('reserved', 'paid', 'used')"
 
 
 class Booking(Base):

@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.time import as_utc
 from app.models.booking import ACTIVE_BOOKING_STATUSES, Booking, BookingStatus
 from app.models.seat import Seat
 from app.models.session import Session as MovieSession
@@ -69,6 +70,7 @@ def create_booking(
                 Booking.seat_id == seat_id,
                 Booking.status.in_(ACTIVE_BOOKING_STATUSES),
             )
+            .with_for_update()
             .first()
         )
 
@@ -79,7 +81,7 @@ def create_booking(
             if (
                 existing_booking.status == BookingStatus.RESERVED
                 and existing_booking.expires_at
-                and existing_booking.expires_at < now
+                and as_utc(existing_booking.expires_at) <= now
             ):
                 existing_booking.status = BookingStatus.CANCELLED
                 db.flush()

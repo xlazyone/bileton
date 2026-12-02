@@ -43,7 +43,8 @@ from app.models.hall import Hall
 from app.models.movie import Movie
 from app.models.seat import Seat
 from app.models.session import Session as MovieSession
-from app.models.user import User
+from app.models.ticket import Ticket
+from app.models.user import User, UserRole
 
 POSTGRES_URL = os.environ.get("BILETON_TEST_POSTGRES_URL")
 
@@ -447,3 +448,32 @@ def test_booking_requires_token(cinema) -> None:
             json={"session_id": str(cinema["session_id"]), "seat_id": cinema["seat"][(1, 1)]},
         )
     assert response.status_code == 401
+
+
+def test_parallel_payment_and_scans_are_processed_once(pg_factory, cinema, make_users) -> None:
+    viewer, controller = make_users(2)
+    with pg_factory() as db:
+        db.get(User, controller["id"]).role = UserRole.CONTROLLER
+        db.commit()
+
+    code, booking = post_booking(viewer["token"], cinema["session_id"], cinema["seat"][(1, 1)])
+    assert code == 201
+
+    def post(path: str, user: dict, **kwargs) -> tuple[int, dict]:
+        with TestClient(app) as client:
+            response = client.post(path, headers={"Authorization": f"Bearer {user['token']}"},
+                                   **kwargs)
+            return response.status_code, response.json()
+
+    pay = partial(post, f"/api/bookings/{booking['id']}/pay", viewer)
+    paid = run_parallel([pay, pay])
+    assert [code for code, _ in paid] == [200, 200]
+    assert paid[0][1] == paid[1][1]
+    with pg_factory() as db:
+        ticket = db.scalars(select(Ticket)).one()
+        token = ticket.qr_token
+
+    scan = partial(post, "/api/tickets/validate", controller, json={"qr_token": token})
+    scans = run_parallel([scan, scan])
+    assert sorted(code for code, _ in scans) == [200, 409]
+    assert {body["status"] for _, body in scans} == {"valid", "invalid"}

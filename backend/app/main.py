@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import auth, booking, health, movie
+from app.api import auth, booking, health, movie, ticket
 from app.core.config import settings
 
 app = FastAPI(
@@ -51,6 +51,7 @@ app.include_router(health.router, prefix=settings.api_v1_prefix)
 app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(movie.router, prefix=settings.api_v1_prefix)
 app.include_router(booking.router, prefix=settings.api_v1_prefix)
+app.include_router(ticket.router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/", tags=["health"])
