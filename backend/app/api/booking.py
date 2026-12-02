@@ -6,7 +6,6 @@ WBS 5.3 | Role: [Lead Dev / Backend]
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user

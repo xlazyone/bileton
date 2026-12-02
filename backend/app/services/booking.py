@@ -14,7 +14,6 @@ from app.models.seat import Seat
 from app.models.session import Session as MovieSession
 from app.models.user import User
 
-
 # TTL мягкой брони (15 минут) из требований аналитика (WBS 5.1)
 BOOKING_TTL_MINUTES = 15
 

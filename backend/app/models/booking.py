@@ -11,6 +11,7 @@ WBS 5.2 | Role: [PM / Backend]
 import enum
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     DateTime,
@@ -24,6 +25,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:  # pragma: no cover
+    from app.models.ticket import Ticket
 
 
 class BookingStatus(enum.StrEnum):
@@ -96,3 +100,11 @@ class Booking(Base):
     session = relationship("Session")
     seat = relationship("Seat")
     user = relationship("User")
+    # История попыток оплаты: при сбое создаётся новый pending-билет,
+    # поэтому у одной брони может быть несколько билетов (WBS 6.2).
+    tickets: Mapped[list["Ticket"]] = relationship(
+        back_populates="booking",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Ticket.created_at",
+    )
