@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { USE_CINEMA_MOCKS, USE_MOCKS } from '../config'
 import { useAuth } from '../hooks/useAuth'
+import { TICKET_VALIDATOR_ROLES } from '../utils/roles'
 
 export default function Layout() {
   const { user, logout } = useAuth()
@@ -46,7 +47,7 @@ export default function Layout() {
           )}
           {user && (
             <>
-              <Link to={user.role === 'controller' ? '/controller' : '/profile'} className="header__user">
+              <Link to={TICKET_VALIDATOR_ROLES.includes(user.role) ? '/controller' : '/profile'} className="header__user">
                 {user.full_name || user.email}
               </Link>
               <button type="button" className="button button--ghost" onClick={handleLogout}>

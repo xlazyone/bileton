@@ -120,7 +120,8 @@ export async function request(path, { method = 'GET', body, auth = false } = {})
   if (!response.ok) {
     // 401 на запросе с токеном — сессия закончилась, а не «неверный пароль»
     if (auth && response.status === 401) handleUnauthorized()
-    const { message, fieldErrors, details } = parseErrorDetail(data?.detail, response.status)
+    const detail = data?.detail ?? (data?.status === 'invalid' ? data : undefined)
+    const { message, fieldErrors, details } = parseErrorDetail(detail, response.status)
     throw new ApiError(response.status, message, fieldErrors, details)
   }
   return data

@@ -40,11 +40,14 @@ function json(status, body) {
 let fetchMock
 let seatMapResponses
 let bookingResponses
+let paymentResponses
 
 beforeEach(() => {
   seatMapResponses = []
   bookingResponses = []
+  paymentResponses = []
   fetchMock = vi.fn(async (url, options) => {
+    if (url.endsWith('/pay') && options.method === 'POST') return paymentResponses.shift()
     if (url.endsWith('/api/bookings') && options.method === 'POST') {
       const next = bookingResponses.shift()
       if (next instanceof Error) throw next
@@ -57,6 +60,38 @@ beforeEach(() => {
   })
   vi.stubGlobal('fetch', fetchMock)
   localStorage.setItem(TOKEN_KEY, VIEWER_TOKEN)
+})
+
+it('оплачивает новую бронь и открывает QR ещё раз после перезагрузки страницы', async () => {
+  const user = userEvent.setup()
+  const qrImage = 'data:image/png;base64,aGVsbG8='
+  const payment = json(200, { status: 'success', ticket_id: 'ticket-1', qr_code_base64: qrImage })
+  seatMapResponses.push(json(200, seatMap()))
+  bookingResponses.push(json(201, {
+    id: 'booking-pay', session_id: SESSION_ID, seat_id: 11, status: 'reserved',
+    created_at: '2026-11-19T18:12:27+03:00', expires_at: '2026-11-19T18:27:27+03:00',
+  }))
+  paymentResponses.push(json(402, { detail: 'Симуляция отказа оплаты' }), payment, payment)
+  const page = renderSeats()
+
+  await user.click(await screen.findByRole('button', { name: /^Ряд 1, место 1,/ }))
+  await user.click(bookButton())
+  await user.click(await screen.findByRole('button', { name: 'Оплатить' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Симуляция отказа оплаты')
+  await user.click(screen.getByRole('button', { name: 'Оплатить' }))
+  expect(await screen.findByRole('img', { name: 'QR-билет: Ряд 1, место 1' })).toHaveAttribute('src', qrImage)
+  expect(screen.getByRole('link', { name: 'Скачать QR' })).toHaveAttribute('download', 'bileton-ticket-1.png')
+
+  page.unmount()
+  const paidMap = seatMap()
+  paidMap.seats[0].status = 'mine'
+  seatMapResponses = [json(200, paidMap)]
+  renderSeats()
+  await user.click(await screen.findByRole('button', { name: 'Показать QR' }))
+  expect(await screen.findByRole('img', { name: 'QR-билет: Ряд 1, место 1' })).toBeInTheDocument()
+  const payments = fetchMock.mock.calls.filter(([url]) => url.endsWith('/api/bookings/booking-pay/pay'))
+  expect(payments).toHaveLength(3)
+  expect(payments[0][1].headers.Authorization).toBe(`Bearer ${VIEWER_TOKEN}`)
 })
 
 afterEach(() => {

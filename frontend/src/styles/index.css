@@ -1092,6 +1092,10 @@ a.header__user {
 }
 
 .my-bookings__list li {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
   font-weight: 600;
 }
 
@@ -1099,4 +1103,72 @@ a.header__user {
   margin-left: 6px;
   font-weight: 400;
   opacity: 0.85;
+}
+
+.my-bookings__list .button,
+.controller-form .button {
+  margin-top: 0;
+}
+
+.ticket-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-bottom: 20px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.ticket-card h2,
+.ticket-card p {
+  margin: 0 0 8px;
+}
+
+.ticket-card img {
+  display: block;
+  width: 224px;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.controller-form {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.controller-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  max-width: 100%;
+}
+
+.controller-form .field {
+  width: 100%;
+  min-width: 0;
+}
+
+.controller-tools .field {
+  width: auto;
+  max-width: 100%;
+}
+
+.controller-tools input {
+  max-width: 100%;
+}
+
+.controller-camera {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border-radius: var(--radius-s);
+  background: #111;
 }

@@ -9,6 +9,7 @@ import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import SchedulePage from './pages/SchedulePage'
 import SeatSelectionPage from './pages/SeatSelectionPage'
+import { TICKET_VALIDATOR_ROLES } from './utils/roles'
 
 export const LOGIN_TO_BOOK_MESSAGE = 'Чтобы выбрать места, войдите или зарегистрируйтесь.'
 
@@ -54,7 +55,7 @@ export default function App() {
         <Route
           path="controller"
           element={
-            <ProtectedRoute roles={['controller']}>
+            <ProtectedRoute roles={TICKET_VALIDATOR_ROLES}>
               <ControllerPage />
             </ProtectedRoute>
           }

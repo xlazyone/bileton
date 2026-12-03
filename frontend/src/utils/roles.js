@@ -3,7 +3,10 @@
 export const ROLE_LABELS = {
   viewer: 'Зритель',
   controller: 'Контроллер',
+  admin: 'Администратор',
 }
+
+export const TICKET_VALIDATOR_ROLES = ['controller', 'admin']
 
 export function roleLabel(role) {
   return ROLE_LABELS[role] ?? role
@@ -11,7 +14,7 @@ export function roleLabel(role) {
 
 // UC-02 шаг 6: viewer -> афиша, controller -> панель контроллера
 export function homePathForRole(role) {
-  return role === 'controller' ? '/controller' : '/'
+  return TICKET_VALIDATOR_ROLES.includes(role) ? '/controller' : '/'
 }
 
 /**
