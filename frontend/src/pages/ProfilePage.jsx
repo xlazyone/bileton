@@ -37,7 +37,7 @@ export default function ProfilePage() {
         </div>
       </dl>
 
-      <p className="panel__note">Афиша и ваши билеты появятся в следующих спринтах.</p>
+      <p className="panel__note">QR-билет можно открыть на странице выбора мест вашего сеанса.</p>
     </section>
   )
 }
