@@ -378,6 +378,128 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+.profile-page {
+  max-width: 840px;
+}
+
+.purchase-history {
+  margin-top: 32px;
+}
+
+.purchase-history__header,
+.history-ticket__header,
+.history-ticket__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.purchase-history__header {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.purchase-history h2,
+.history-ticket h3 {
+  margin: 0;
+}
+
+.purchase-history__views {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+}
+
+.purchase-history__views button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.purchase-history__views button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgb(29 26 31 / 0.12);
+}
+
+.purchase-history__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-ticket {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.history-ticket__header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-ticket p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+}
+
+.history-ticket__status {
+  border-radius: var(--radius-s);
+  padding: 4px 8px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.history-ticket__status--paid,
+.history-ticket__status--used {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.history-ticket__footer {
+  align-items: end;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.history-ticket__footer dl,
+.history-ticket__footer dd,
+.history-ticket__footer .button {
+  margin: 0;
+}
+
+.history-ticket__footer dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 0.875rem;
+}
+
+.history-ticket__footer dt {
+  color: var(--color-muted);
+}
+
+.ticket-card.history-ticket__qr {
+  margin: 14px 0 0;
+}
+
 /* ===== Адаптив ===== */
 @media (max-width: 760px) {
   .auth {
