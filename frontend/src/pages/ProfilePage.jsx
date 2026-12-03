@@ -1,6 +1,4 @@
-// Личный кабинет зрителя — пока только профиль из GET /api/auth/me.
-// Билеты и история заказов появятся в пакете 6.3.1.
-
+import PurchaseHistory from '../components/PurchaseHistory'
 import { useAuth } from '../hooks/useAuth'
 import { roleLabel } from '../utils/roles'
 
@@ -14,7 +12,7 @@ export default function ProfilePage() {
   const { user } = useAuth()
 
   return (
-    <section className="panel">
+    <section className="panel profile-page">
       <h1 className="panel__title">Личный кабинет</h1>
       <p className="panel__text">Добро пожаловать{user.full_name ? `, ${user.full_name}` : ''}!</p>
 
@@ -37,7 +35,7 @@ export default function ProfilePage() {
         </div>
       </dl>
 
-      <p className="panel__note">QR-билет можно открыть на странице выбора мест вашего сеанса.</p>
+      <PurchaseHistory key={user.id} userId={user.id} />
     </section>
   )
 }

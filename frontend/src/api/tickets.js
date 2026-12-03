@@ -1,4 +1,5 @@
 import { request } from './client'
+import { USE_MOCKS } from '../config'
 
 const validationMessages = {
   expired: 'Срок действия билета истёк.',
@@ -12,6 +13,16 @@ export async function payForBooking(bookingId) {
     auth: true,
   })
   return { id: data.ticket_id, qrImage: data.qr_code_base64 }
+}
+
+export async function fetchMyTickets() {
+  if (USE_MOCKS) return []
+  return request('/api/tickets/mine', { auth: true })
+}
+
+export async function fetchTicketQr(ticketId) {
+  const data = await request(`/api/tickets/${encodeURIComponent(ticketId)}/qr`, { auth: true })
+  return data.qr_code_base64
 }
 
 export async function validateTicket(qrToken) {
