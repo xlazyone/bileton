@@ -17,6 +17,18 @@ class TicketQRResponse(BaseModel):
     qr_code_base64: str
 
 
+class PurchasedTicket(BaseModel):
+    id: uuid.UUID
+    status: Literal["paid", "used", "expired"]
+    movie_title: str
+    hall_name: str
+    seat: str
+    starts_at: datetime
+    paid_at: datetime | None
+    used_at: datetime | None
+    qr_available: bool
+
+
 class ValidateQRRequest(BaseModel):
     qr_token: str = Field(max_length=4096)
 

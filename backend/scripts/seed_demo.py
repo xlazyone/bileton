@@ -6,6 +6,7 @@
 Запуск из папки backend/ (база — DATABASE_URL из backend/.env, миграции применены):
 
     python -m scripts.seed_demo            # добавить, если каталог пуст
+    python -m scripts.seed_demo --refresh-sessions  # добавить ближайшие сеансы без удаления данных
     python -m scripts.seed_demo --reset    # удалить брони, сеансы, фильмы, места, залы
                                            # и создать заново
 
@@ -52,6 +53,61 @@ def reset(db: Session) -> None:
     db.commit()
 
 
+def add_sessions(db: Session, movies: list[Movie], halls: list[Hall], now: datetime) -> int:
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    upcoming_movies = set(
+        db.scalars(
+            select(MovieSession.movie_id).where(
+                MovieSession.movie_id.in_([movie.id for movie in movies]),
+                MovieSession.starts_at > now,
+            )
+        )
+    )
+    sessions = []
+    for movie_index, day, hours, minutes, hall_index, price in PLAN:
+        movie = movies[movie_index]
+        if movie.id in upcoming_movies:
+            continue
+        starts_at = today + timedelta(days=day, hours=hours, minutes=minutes)
+        if starts_at <= now:
+            starts_at += timedelta(days=1)
+        sessions.append(
+            MovieSession(
+                movie_id=movie.id,
+                hall_id=halls[hall_index].id,
+                starts_at=starts_at,
+                price=price,
+            )
+        )
+    db.add_all(sessions)
+    return len(sessions)
+
+
+def refresh_sessions(db: Session) -> int:
+    movie_titles = [title for title, *_ in MOVIES]
+    hall_names = [name for name, *_ in HALLS]
+    movies = db.scalars(select(Movie).where(Movie.title.in_(movie_titles))).all()
+    halls = db.scalars(select(Hall).where(Hall.name.in_(hall_names))).all()
+    movies_by_title = {movie.title: movie for movie in movies}
+    halls_by_name = {hall.name: hall for hall in halls}
+    if (
+        len(movies) != len(movie_titles)
+        or len(halls) != len(hall_names)
+        or set(movie_titles) != movies_by_title.keys()
+        or set(hall_names) != halls_by_name.keys()
+    ):
+        raise ValueError("Не удалось однозначно найти фильмы и залы из демо-каталога.")
+
+    count = add_sessions(
+        db,
+        [movies_by_title[title] for title in movie_titles],
+        [halls_by_name[name] for name in hall_names],
+        datetime.now().astimezone(),
+    )
+    db.commit()
+    return count
+
+
 def seed(db: Session) -> None:
     halls = [
         Hall(name=name, rows_count=rows, seats_per_row=per_row) for name, rows, per_row in HALLS
@@ -70,33 +126,29 @@ def seed(db: Session) -> None:
         for number in range(1, hall.seats_per_row + 1)
     )
 
-    today = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-    now = datetime.now().astimezone()
-    for movie_index, day, hours, minutes, hall_index, price in PLAN:
-        starts_at = today + timedelta(days=day, hours=hours, minutes=minutes)
-        if starts_at <= now:
-            starts_at += timedelta(days=1)  # прошедшее время сегодня — переносим на завтра
-        db.add(
-            MovieSession(
-                movie_id=movies[movie_index].id,
-                hall_id=halls[hall_index].id,
-                starts_at=starts_at,
-                price=price,
-            )
-        )
+    add_sessions(db, movies, halls, datetime.now().astimezone())
     db.commit()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--reset", action="store_true", help="пересоздать каталог")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reset", action="store_true", help="пересоздать каталог")
+    mode.add_argument("--refresh-sessions", action="store_true", help="добавить ближайшие сеансы")
     args = parser.parse_args()
 
     with SessionLocal() as db:
         if args.reset:
             reset(db)
         if db.scalar(select(func.count()).select_from(Movie)):
-            print("Каталог уже заполнен — ничего не делаю (используйте --reset).")
+            if args.refresh_sessions:
+                try:
+                    count = refresh_sessions(db)
+                except ValueError as exc:
+                    parser.error(str(exc))
+                print(f"Добавлено сеансов: {count}. Существующие данные сохранены.")
+            else:
+                print("Каталог уже заполнен. Для новых сеансов используйте --refresh-sessions.")
             return
         seed(db)
         print(

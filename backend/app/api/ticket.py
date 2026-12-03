@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from app.models.user import User, UserRole
 from app.schemas.ticket import (
     InvalidTicketResponse,
     PaymentRequest,
+    PurchasedTicket,
     TicketQRResponse,
     ValidateQRRequest,
     ValidTicketResponse,
@@ -22,6 +23,29 @@ from app.services import ticket as ticket_service
 router = APIRouter(tags=["Tickets"])
 
 INVALID_QR_STATUS = {"expired": 400, "already_used": 409, "fake": 404}
+
+
+@router.get("/tickets/mine", response_model=list[PurchasedTicket])
+def list_my_tickets(
+    response: Response,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> list[PurchasedTicket]:
+    """Вернуть историю покупок и проходов текущего пользователя."""
+    response.headers["Cache-Control"] = "no-store"
+    return ticket_service.list_purchases(db, current_user)
+
+
+@router.get("/tickets/{ticket_id}/qr", response_model=TicketQRResponse)
+def get_my_ticket_qr(
+    ticket_id: uuid.UUID,
+    response: Response,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> TicketQRResponse:
+    """Открыть действующий QR без повторной оплаты."""
+    response.headers["Cache-Control"] = "no-store"
+    return ticket_service.get_purchased_qr(db, current_user, ticket_id)
 
 
 @router.post(
