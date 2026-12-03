@@ -8,15 +8,23 @@ from datetime import UTC, datetime
 import jwt
 import qrcode
 from fastapi import HTTPException
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import settings
 from app.core.time import as_utc
 from app.models.booking import Booking, BookingStatus
+from app.models.session import Session as MovieSession
 from app.models.ticket import Ticket, TicketStatus
 from app.models.user import User
-from app.schemas.ticket import InvalidTicketResponse, TicketQRResponse, ValidTicketResponse
+from app.schemas.ticket import (
+    InvalidTicketResponse,
+    PurchasedTicket,
+    TicketQRResponse,
+    ValidTicketResponse,
+)
+
+PURCHASED_STATUSES = (TicketStatus.PAID, TicketStatus.USED)
 
 
 def _ticket_qr(ticket: Ticket) -> TicketQRResponse:
@@ -25,6 +33,76 @@ def _ticket_qr(ticket: Ticket) -> TicketQRResponse:
         image.save(buffer, format="PNG")
         encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
     return TicketQRResponse(ticket_id=ticket.id, qr_code_base64=f"data:image/png;base64,{encoded}")
+
+
+def _is_expired(ticket: Ticket, now: datetime) -> bool:
+    expiry = ticket.expires_at or ticket.booking.session.starts_at
+    return int(as_utc(expiry).timestamp()) <= now.timestamp()
+
+
+def _seat_label(booking: Booking) -> str:
+    return f"Ряд {booking.seat.row_number}, Место {booking.seat.seat_number}"
+
+
+def list_purchases(db: Session, user: User) -> list[PurchasedTicket]:
+    tickets = db.scalars(
+        select(Ticket)
+        .join(Ticket.booking)
+        .where(Booking.user_id == user.id, Ticket.status.in_(PURCHASED_STATUSES))
+        .options(
+            joinedload(Ticket.booking).joinedload(Booking.seat),
+            joinedload(Ticket.booking).joinedload(Booking.session).joinedload(MovieSession.movie),
+        )
+        .order_by(func.coalesce(Ticket.paid_at, Ticket.created_at).desc(), Ticket.id)
+    )
+    now = datetime.now(UTC)
+    purchases = []
+    for ticket in tickets:
+        booking = ticket.booking
+        session = booking.session
+        status = ticket.status.value
+        if ticket.status == TicketStatus.PAID and _is_expired(ticket, now):
+            status = "expired"
+        purchases.append(
+            PurchasedTicket(
+                id=ticket.id,
+                status=status,
+                movie_title=session.movie.title,
+                hall_name=session.hall.name,
+                seat=_seat_label(booking),
+                starts_at=as_utc(session.starts_at),
+                paid_at=as_utc(ticket.paid_at) if ticket.paid_at else None,
+                used_at=as_utc(ticket.used_at) if ticket.used_at else None,
+                qr_available=(
+                    status == "paid"
+                    and booking.status == BookingStatus.PAID
+                    and bool(ticket.qr_token)
+                ),
+            )
+        )
+    return purchases
+
+
+def get_purchased_qr(db: Session, user: User, ticket_id: uuid.UUID) -> TicketQRResponse:
+    ticket = db.scalar(
+        select(Ticket)
+        .join(Ticket.booking)
+        .where(
+            Ticket.id == ticket_id,
+            Booking.user_id == user.id,
+            Ticket.status.in_(PURCHASED_STATUSES),
+            Ticket.qr_token.is_not(None),
+        )
+    )
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="QR-билет не найден")
+    if ticket.status == TicketStatus.USED:
+        raise HTTPException(status_code=409, detail="Билет уже использован")
+    if _is_expired(ticket, datetime.now(UTC)):
+        raise HTTPException(status_code=409, detail="Срок действия билета истёк")
+    if ticket.booking.status != BookingStatus.PAID:
+        raise HTTPException(status_code=409, detail="Бронь неактивна")
+    return _ticket_qr(ticket)
 
 
 def pay_for_booking(
@@ -40,7 +118,7 @@ def pay_for_booking(
         ticket = db.scalar(
             select(Ticket).where(
                 Ticket.booking_id == booking.id,
-                Ticket.status.in_((TicketStatus.PAID, TicketStatus.USED)),
+                Ticket.status.in_(PURCHASED_STATUSES),
                 Ticket.qr_token.is_not(None),
             )
         )
@@ -115,10 +193,9 @@ def validate_ticket_qr(db: Session, qr_token: str) -> ValidTicketResponse | Inva
         return InvalidTicketResponse(reason="fake")
 
     booking = ticket.booking
-    seat = booking.seat
     starts_at = as_utc(booking.session.starts_at)
     response = ValidTicketResponse(
-        seat=f"Ряд {seat.row_number}, Место {seat.seat_number}",
+        seat=_seat_label(booking),
         session_time=starts_at.strftime("%H:%M"),
         starts_at=starts_at,
         movie_title=booking.session.movie.title,

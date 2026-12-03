@@ -18,6 +18,7 @@ from tests.conftest import bearer
 from tests.test_seat_map_api import seed_hall_session
 
 VALIDATE_URL = "/api/tickets/validate"
+HISTORY_URL = "/api/tickets/mine"
 
 
 @pytest.fixture
@@ -89,10 +90,59 @@ def test_declined_payment_preserves_reservation_and_allows_retry(client, db, res
     assert booking.status == BookingStatus.RESERVED and booking.expires_at == expiry
     failed = db.scalars(select(Ticket)).one()
     assert failed.status == TicketStatus.FAILED and failed.qr_token is None
+    assert client.get(HISTORY_URL, headers=headers).json() == []
 
     response = client.post(url, headers=headers)
     assert response.status_code == 200
     assert response.json()["ticket_id"] != str(failed.id)
+
+
+def test_history_and_qr_belong_to_the_viewer_and_track_admission(
+    client, db, reservation, token_for
+):
+    booking, owner, _ = reservation
+    other = bearer(token_for("other@test.ru"))
+    controller = bearer(token_for("controller@test.ru", UserRole.CONTROLLER))
+    paid = client.post(f"/api/bookings/{booking.id}/pay", headers=owner).json()
+    qr_url = f"/api/tickets/{paid['ticket_id']}/qr"
+
+    assert client.get(HISTORY_URL).status_code == 401
+    assert client.get(qr_url).status_code == 401
+    assert client.get(HISTORY_URL, headers=other).json() == []
+    assert client.get(qr_url, headers=other).status_code == 404
+    history = client.get(HISTORY_URL, headers=owner)
+    assert history.headers["Cache-Control"] == "no-store"
+    [entry] = history.json()
+    assert entry["id"] == paid["ticket_id"]
+    assert entry["movie_title"] == "Код доступа"
+    assert entry["hall_name"] == "Зал 2"
+    assert entry["seat"] == "Ряд 1, Место 1"
+    assert entry["status"] == "paid" and entry["qr_available"]
+    assert entry["paid_at"] and entry["used_at"] is None
+    assert "qr_token" not in entry and "qr_code_base64" not in entry
+    qr = client.get(qr_url, headers=owner)
+    assert qr.headers["Cache-Control"] == "no-store"
+    assert qr.json() == paid
+
+    ticket = db.get(Ticket, uuid.UUID(paid["ticket_id"]))
+    scan = client.post(VALIDATE_URL, json={"qr_token": ticket.qr_token}, headers=controller)
+    assert scan.status_code == 200
+    [visited] = client.get(HISTORY_URL, headers=owner).json()
+    assert visited["status"] == "used" and visited["used_at"]
+    assert not visited["qr_available"]
+    assert client.get(qr_url, headers=owner).status_code == 409
+
+
+def test_expired_ticket_stays_in_history_without_active_qr(client, db, reservation):
+    booking, owner, _ = reservation
+    paid = client.post(f"/api/bookings/{booking.id}/pay", headers=owner).json()
+    ticket = db.get(Ticket, uuid.UUID(paid["ticket_id"]))
+    ticket.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    db.commit()
+
+    [entry] = client.get(HISTORY_URL, headers=owner).json()
+    assert entry["status"] == "expired" and not entry["qr_available"]
+    assert client.get(f"/api/tickets/{ticket.id}/qr", headers=owner).status_code == 409
 
 
 def test_payment_rejects_foreign_and_expired_reservations(client, db, token_for, reservation):
