@@ -59,12 +59,19 @@ json
 
 **5\. Требования к API (передаются в пакеты 6.3 и 6.9)**  
 **Эндпоинт инициации оплаты (6.3):**  
-POST /bookings/{booking\_id}/pay  
-Ответ: { "status": "success", "ticket\_id": "...", "qr\_code\_base64": "data:image/png;base64,..." }  
+`POST /api/bookings/{booking_id}/pay` с токеном владельца брони.
+
+Ответ: `{ "status": "success", "ticket_id": "...", "qr_code_base64": "data:image/png;base64,..." }`.
+
+По умолчанию оплата успешна. Для теста отказа передайте `{ "simulate_failure": true }`. API вернёт HTTP 402, сохранит попытку в `failed` и оставит исходный таймаут брони. Повторный запрос после успешной оплаты возвращает тот же билет.
+
 **Эндпоинт валидации (6.9):**  
-POST /tickets/validate  
-Принимает: строку, отсканированную с QR-кода (JWT или UUID).  
-Ответ (успех): { "status": "valid", "seat": "Ряд 5, Место 12", "session\_time": "19:00" }  
+`POST /api/tickets/validate` с токеном контроллера или администратора.
+
+Тело запроса: `{ "qr_token": "<JWT, считанный из QR>" }`.
+
+Ответ (успех): `{ "status": "valid", "seat": "Ряд 5, Место 12", "session_time": "19:00", "starts_at": "2026-12-10T19:00:00Z", "movie_title": "Название фильма" }`. Поле `session_time` передаётся в UTC, `starts_at` предназначено для отображения в местном времени.
+
 Ответ (ошибка):
 
 * HTTP 400, { "status": "invalid", "reason": "expired" } (просрочен)  

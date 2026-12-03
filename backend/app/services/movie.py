@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.core.time import as_utc
 from app.models.booking import ACTIVE_BOOKING_STATUSES, Booking, BookingStatus
 from app.models.movie import Movie
 from app.models.seat import Seat
@@ -27,17 +28,11 @@ def get_sessions_by_movie(db: Session, movie_id: uuid.UUID) -> list[MovieSession
         .all()
     )
 
-def _as_utc(value: datetime | None) -> datetime | None:
-    if value is None or value.tzinfo is not None:
-        return value
-    return value.replace(tzinfo=UTC)
-
 
 def _blocks_seat(status: BookingStatus, expires_at: datetime | None, now: datetime) -> bool:
-    if status == BookingStatus.PAID:
+    if status in (BookingStatus.PAID, BookingStatus.USED):
         return True
-    expires_at = _as_utc(expires_at)
-    return expires_at is None or expires_at > now
+    return expires_at is None or as_utc(expires_at) > now
 
 
 def _seat_state(seat: Seat, occupied: set[int], mine: dict[int, datetime | None]) -> dict:
@@ -77,7 +72,9 @@ def get_session_seat_map(
         if not _blocks_seat(status, expires_at, now):
             continue
         if viewer_id is not None and user_id == viewer_id:
-            mine[seat_id] = None if status == BookingStatus.PAID else _as_utc(expires_at)
+            mine[seat_id] = (
+                as_utc(expires_at) if status == BookingStatus.RESERVED and expires_at else None
+            )
         else:
             occupied.add(seat_id)
 
