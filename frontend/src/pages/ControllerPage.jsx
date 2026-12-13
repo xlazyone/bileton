@@ -1,12 +1,14 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { validateTicket } from '../api/tickets'
 import Alert from '../components/Alert'
 import QrCamera from '../components/QrCamera'
 import { useAuth } from '../hooks/useAuth'
+import { useTicketSound } from '../hooks/useTicketSound'
 import { readQrFile } from '../utils/qrReader'
 import { formatDateTime } from '../utils/schedule'
 
 const MAX_TOKEN_LENGTH = 4096
+const SUCCESS_RESET_DELAY_MS = 3000
 
 export default function ControllerPage() {
   const { user } = useAuth()
@@ -18,6 +20,18 @@ export default function ControllerPage() {
   const [camera, setCamera] = useState(false)
   const [readingFile, setReadingFile] = useState(false)
   const inputRef = useRef(null)
+  const prepareSound = useTicketSound(result)
+
+  useEffect(() => {
+    if (!result?.valid) return
+
+    const timer = setTimeout(() => {
+      setResult(null)
+      setToken('')
+    }, SUCCESS_RESET_DELAY_MS)
+
+    return () => clearTimeout(timer)
+  }, [result])
 
   const handleScannedToken = useCallback((value) => {
     setCamera(false)
@@ -79,6 +93,7 @@ export default function ControllerPage() {
     setBusy(true)
     setResult(null)
     setError('')
+    prepareSound()
     try {
       setResult(await validateTicket(value))
     } catch (error) {
