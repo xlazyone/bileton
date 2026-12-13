@@ -26,4 +26,12 @@
 - [Требования и сценарии тестирования](requirements/)
 - [Требования к панели контроллёра](requirements/controller-logic.md)
 - [Регрессионный отчёт](requirements/regress-test.md) и [сквозная проверка от покупки до прохода](e2e-report-lebedev.md)
-- [Kanban-доска проекта](kanban/Bileton.md)
+- [Канбан-доска проекта](kanban/kanban.html) (скачайте HTML-файл и откройте его в браузере)
+
+## Финальная ретроспектива
+
+- [Финальная ретроспектива команды по методу Start–Stop–Continue (WBS 1.6)](retrospective.md)
+
+## Презентация проекта
+
+- [Презентация «БилетON» для защиты (PPTX)](../presentation/Bileton-defense-verified.pptx)
