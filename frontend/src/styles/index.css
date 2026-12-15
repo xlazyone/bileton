@@ -319,6 +319,11 @@ a:hover {
   background: var(--color-error-soft);
 }
 
+.alert--info {
+  color: #6b4a00;
+  background: #fff3d6;
+}
+
 .alert--success {
   color: var(--color-success);
   background: var(--color-success-soft);
@@ -373,6 +378,128 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+.profile-page {
+  max-width: 840px;
+}
+
+.purchase-history {
+  margin-top: 32px;
+}
+
+.purchase-history__header,
+.history-ticket__header,
+.history-ticket__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.purchase-history__header {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.purchase-history h2,
+.history-ticket h3 {
+  margin: 0;
+}
+
+.purchase-history__views {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+}
+
+.purchase-history__views button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.purchase-history__views button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgb(29 26 31 / 0.12);
+}
+
+.purchase-history__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-ticket {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.history-ticket__header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-ticket p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+}
+
+.history-ticket__status {
+  border-radius: var(--radius-s);
+  padding: 4px 8px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.history-ticket__status--paid,
+.history-ticket__status--used {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.history-ticket__footer {
+  align-items: end;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.history-ticket__footer dl,
+.history-ticket__footer dd,
+.history-ticket__footer .button {
+  margin: 0;
+}
+
+.history-ticket__footer dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 0.875rem;
+}
+
+.history-ticket__footer dt {
+  color: var(--color-muted);
+}
+
+.ticket-card.history-ticket__qr {
+  margin: 14px 0 0;
+}
+
 /* ===== Адаптив ===== */
 @media (max-width: 760px) {
   .auth {
@@ -389,6 +516,781 @@ a:hover {
   }
 
   .header__user {
+    max-width: 8rem;
+  }
+}
+
+/* ===================================================================
+   Спринт 2 — афиша и расписание (WBS 4.4, US-06 адаптив)
+   =================================================================== */
+
+.header__left {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav__link {
+  padding: 6px 12px;
+  color: var(--color-muted);
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.nav__link:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav__link.active {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(29 26 31 / 0.08);
+}
+
+a.header__user {
+  color: var(--color-text);
+}
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.page__header {
+  margin-bottom: 24px;
+}
+
+.page__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.page__subtitle {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+}
+
+/* ----- Состояния: загрузка / ошибка / пусто ----- */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(32px, 8vw, 64px) 24px;
+  text-align: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+}
+
+.state__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.state__text {
+  max-width: 420px;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.state .button {
+  margin-top: 12px;
+}
+
+.state--error .state__title {
+  color: var(--color-error);
+}
+
+.state__spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state__spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* ----- Сетка афиши ----- */
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: clamp(14px, 2.5vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.movie-card {
+  height: 100%;
+}
+
+.movie-card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  font-weight: inherit;
+  border-radius: var(--radius-m);
+}
+
+.movie-card__link:hover {
+  text-decoration: none;
+}
+
+.movie-card__poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  box-shadow: 0 8px 24px rgb(29 26 31 / 0.12);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.movie-card__link:hover .movie-card__poster,
+.movie-card__link:focus-visible .movie-card__poster {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgb(29 26 31 / 0.18);
+}
+
+.movie-card__body {
+  padding: 12px 2px 0;
+}
+
+.movie-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.movie-card__genres,
+.movie-card__duration {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.movie-card__genres::first-letter {
+  text-transform: uppercase;
+}
+
+/* ----- Постер ----- */
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster--placeholder {
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  color: #fff;
+}
+
+.poster__title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+}
+
+.age-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgb(23 19 27 / 0.75);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 6px;
+}
+
+.age-badge--inline {
+  position: static;
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--color-text);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+/* ----- Страница расписания ----- */
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--color-muted);
+}
+
+.back-link:hover {
+  color: var(--color-text);
+}
+
+.movie-header {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: clamp(16px, 3vw, 32px);
+  align-items: end;
+  margin-bottom: 32px;
+}
+
+.movie-header__poster {
+  aspect-ratio: 2 / 3;
+  height: auto;
+  border-radius: var(--radius-m);
+  box-shadow: 0 8px 24px rgb(29 26 31 / 0.12);
+}
+
+.movie-header__poster .poster__title {
+  font-size: 0.95rem;
+}
+
+.movie-header__facts {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+}
+
+.movie-header__facts::first-letter {
+  text-transform: uppercase;
+}
+
+.movie-header__description {
+  margin: 12px 0 0;
+  max-width: 60ch;
+}
+
+.section-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.schedule__date {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.session-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.session:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 16px rgb(180 35 60 / 0.12);
+  transform: translateY(-1px);
+}
+
+.session:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  background: transparent;
+}
+
+.session__time {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.session__hall {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.session__price {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.session__past {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+/* ----- Планшет и телефон ----- */
+@media (max-width: 760px) {
+  .movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .movie-header {
+    grid-template-columns: 110px 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    gap: 8px;
+  }
+
+  .header .badge {
     display: none;
   }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .poster__title {
+    font-size: 0.95rem;
+  }
+
+  .session-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session {
+    padding: 10px 12px;
+  }
+
+  .session__time {
+    font-size: 1.2rem;
+  }
+}
+
+/* ===================================================================
+   Спринт 3 — схема зала и бронирование (WBS 5.4, 5.5)
+   =================================================================== */
+
+.booking__header {
+  margin-bottom: 20px;
+}
+
+.booking__movie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.booking__movie .age-badge--inline {
+  margin-top: 0;
+}
+
+.booking__facts {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+}
+
+.booking__facts::first-letter {
+  text-transform: uppercase;
+}
+
+/* ----- Зал ----- */
+.hall {
+  --seat-size: clamp(22px, 5.2vw, 34px);
+  --seat-gap: clamp(4px, 0.9vw, 8px);
+
+  padding: clamp(16px, 3vw, 32px) clamp(10px, 3vw, 32px) 20px;
+  background: var(--color-cinema);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+  color: #d9d0dc;
+}
+
+.hall__screen {
+  position: relative;
+  width: min(80%, 560px);
+  height: 36px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.hall__screen::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 10px 36px rgb(255 255 255 / 0.3);
+}
+
+.hall__screen span {
+  position: relative;
+  top: 16px;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #9a8f9e;
+}
+
+/* Сетка прокручивается внутри зала, а не всей страницей (US-06) */
+.hall__scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hall__grid {
+  display: grid;
+  gap: var(--seat-gap);
+  width: max-content;
+  margin: 0 auto;
+}
+
+.hall__row {
+  display: grid;
+  grid-template-columns: 1.5em repeat(var(--seat-columns), var(--seat-size)) 1.5em;
+  gap: var(--seat-gap);
+  align-items: center;
+}
+
+.hall__row-label {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #8a7f8e;
+}
+
+.seat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--seat-size);
+  height: var(--seat-size);
+  padding: 0;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent;
+  border-radius: 8px 8px 4px 4px;
+  transition: transform 0.12s, background 0.12s, box-shadow 0.12s;
+}
+
+.seat__number {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.seat--free {
+  color: #fff;
+  background: #4a3e50;
+  border-color: #6b5d72;
+  cursor: pointer;
+}
+
+.seat--free:hover:not(:disabled),
+.seat--free:focus-visible {
+  transform: translateY(-2px);
+  background: #6b5372;
+}
+
+.seat--free:hover .seat__number,
+.seat--free:focus-visible .seat__number,
+.seat--selected .seat__number,
+.seat--mine .seat__number {
+  opacity: 1;
+}
+
+.seat--selected {
+  color: #2b1d00;
+  background: var(--color-gold);
+  border-color: #ffd98a;
+  box-shadow: 0 0 14px rgb(242 184 75 / 0.6);
+  cursor: pointer;
+}
+
+.seat--occupied {
+  background: #2c2430;
+  border-color: #2c2430;
+  cursor: not-allowed;
+  background-image: linear-gradient(
+    135deg,
+    transparent 45%,
+    rgb(255 255 255 / 0.12) 45%,
+    rgb(255 255 255 / 0.12) 55%,
+    transparent 55%
+  );
+}
+
+.seat--mine {
+  color: #fff;
+  background: #2f8f5d;
+  border-color: #6fd39e;
+  cursor: default;
+}
+
+.seat--gap {
+  visibility: hidden;
+}
+
+.seat:disabled {
+  cursor: not-allowed;
+}
+
+.seat--free:disabled {
+  opacity: 0.6;
+}
+
+.seat--conflict {
+  border-color: #ff6b7d;
+  animation: seat-shake 0.4s ease-in-out 2;
+}
+
+@keyframes seat-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat,
+  .seat__number {
+    transition: none;
+  }
+
+  .seat--conflict {
+    animation: none;
+  }
+}
+
+/* ----- Легенда ----- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seat--sample {
+  --seat-size: 18px;
+  cursor: default;
+}
+
+/* ----- Панель выбора ----- */
+.booking__bar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-m);
+  box-shadow: 0 10px 30px rgb(29 26 31 / 0.16);
+}
+
+.booking__summary {
+  font-weight: 600;
+}
+
+.booking__summary strong {
+  color: var(--color-accent);
+}
+
+.booking__hint {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.booking__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking__actions .button--primary {
+  margin-top: 0;
+}
+
+@media (max-width: 420px) {
+  .booking__bar {
+    bottom: 8px;
+  }
+
+  .booking__actions {
+    width: 100%;
+  }
+
+  .booking__actions .button {
+    flex: 1;
+  }
+}
+
+/* ----- Свои брони на сеанс ----- */
+.my-bookings {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: var(--color-success-soft);
+  border-radius: var(--radius-s);
+  color: var(--color-success);
+}
+
+.my-bookings__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.my-bookings__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-bookings__list li {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+
+.my-bookings__until {
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.my-bookings__list .button,
+.controller-form .button {
+  margin-top: 0;
+}
+
+.ticket-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-bottom: 20px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.ticket-card h2,
+.ticket-card p {
+  margin: 0 0 8px;
+}
+
+.ticket-card img {
+  display: block;
+  width: 224px;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.controller-form {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.controller-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  max-width: 100%;
+}
+
+.controller-form .field {
+  width: 100%;
+  min-width: 0;
+}
+
+.controller-tools .field {
+  width: auto;
+  max-width: 100%;
+}
+
+.controller-tools input {
+  max-width: 100%;
+}
+
+.controller-camera {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border-radius: var(--radius-s);
+  background: #111;
 }
